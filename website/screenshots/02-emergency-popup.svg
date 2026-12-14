@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" width="390" height="844">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#050811"/>
+      <stop offset="50%" stop-color="#0A1328"/>
+      <stop offset="100%" stop-color="#060A14"/>
+    </linearGradient>
+    <radialGradient id="amberGlow" cx="0.5" cy="0.35" r="0.45">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="modalGlass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E293B" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#0B1328" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="btnGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Dimmed Home Background -->
+  <rect width="390" height="844" fill="url(#bg)"/>
+  <g opacity="0.28">
+    <text x="195" y="88" text-anchor="middle" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="26" font-weight="700">Quick Call</text>
+    <rect x="20" y="174" width="350" height="72" rx="22" fill="#94A3B8" fill-opacity="0.16"/>
+    <rect x="20" y="258" width="350" height="72" rx="22" fill="#94A3B8" fill-opacity="0.14"/>
+    <rect x="20" y="342" width="350" height="72" rx="22" fill="#94A3B8" fill-opacity="0.12"/>
+    <rect x="20" y="426" width="350" height="72" rx="22" fill="#94A3B8" fill-opacity="0.12"/>
+    <rect x="20" y="510" width="350" height="72" rx="22" fill="#94A3B8" fill-opacity="0.12"/>
+    <rect x="20" y="594" width="350" height="72" rx="22" fill="#94A3B8" fill-opacity="0.12"/>
+  </g>
+  <!-- Scrim -->
+  <rect width="390" height="844" fill="#030712" fill-opacity="0.72"/>
+  <rect width="390" height="844" fill="url(#amberGlow)"/>
+
+  <!-- Status Bar -->
+  <text x="28" y="34" fill="#F8FAFC" opacity="0.65" font-family="Inter, sans-serif" font-size="14" font-weight="600">9:41</text>
+
+  <!-- Liquid Glass Emergency Notice Modal -->
+  <g transform="translate(26, 220)">
+    <rect width="338" height="394" rx="30" fill="url(#modalGlass)" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1.2"/>
+    <rect x="1" y="1" width="336" height="392" rx="29" fill="none" stroke="#F59E0B" stroke-opacity="0.28" stroke-width="1"/>
+
+    <!-- Top Badge -->
+    <rect x="92" y="28" width="154" height="28" rx="14" fill="#F59E0B" fill-opacity="0.16" stroke="#F59E0B" stroke-opacity="0.45"/>
+    <text x="169" y="46" text-anchor="middle" fill="#F59E0B" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" letter-spacing="1.2">IMPORTANT NOTICE</text>
+
+    <!-- Glowing Warning Icon Halo -->
+    <circle cx="169" cy="112" r="38" fill="#F59E0B" fill-opacity="0.16" stroke="#F59E0B" stroke-opacity="0.45" stroke-width="1.5"/>
+    <path d="M169 94 L188 126 L150 126 Z" fill="none" stroke="#F59E0B" stroke-width="2.6" stroke-linejoin="round"/>
+    <line x1="169" y1="106" x2="169" y2="116" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="169" cy="121" r="1.8" fill="#F59E0B"/>
+
+    <!-- Title -->
+    <text x="169" y="182" text-anchor="middle" fill="#F8FAFC" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="23" font-weight="700">Emergency Use Only</text>
+
+    <!-- Body Message -->
+    <text x="169" y="216" text-anchor="middle" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="13.5">Please use this app only during</text>
+    <text x="169" y="236" text-anchor="middle" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="13.5">emergencies. Calling is limited to your</text>
+    <text x="169" y="256" text-anchor="middle" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="13.5">approved family contacts—keep calls</text>
+    <text x="169" y="276" text-anchor="middle" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="13.5">responsible and urgent.</text>
+
+    <!-- Confirm CTA Button -->
+    <rect x="26" y="314" width="286" height="52" rx="18" fill="url(#btnGrad)"/>
+    <text x="169" y="346" text-anchor="middle" fill="#031926" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="15.5" font-weight="700">I Understand</text>
+  </g>
+
+  <rect x="135" y="832" width="120" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.32"/>
+</svg>

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" width="390" height="844">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#050811"/>
+      <stop offset="48%" stop-color="#071B1E"/>
+      <stop offset="100%" stop-color="#060A14"/>
+    </linearGradient>
+    <radialGradient id="emeraldOrb" cx="0.5" cy="0.32" r="0.55">
+      <stop offset="0%" stop-color="#22C55E" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#22C55E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glassBtn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="390" height="844" fill="url(#bg)"/>
+  <rect width="390" height="844" fill="url(#emeraldOrb)"/>
+
+  <!-- Status Bar -->
+  <text x="28" y="34" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="14" font-weight="600">9:43</text>
+
+  <!-- Top Telemetry + REC + Quality Row -->
+  <g transform="translate(20, 56)">
+    <rect x="0" y="0" width="112" height="30" rx="15" fill="#94A3B8" fill-opacity="0.15" stroke="#FFFFFF" stroke-opacity="0.2"/>
+    <text x="56" y="19" text-anchor="middle" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="11" font-weight="600">Wi-Fi • 92%</text>
+
+    <rect x="164" y="0" width="98" height="30" rx="15" fill="#EF4444" fill-opacity="0.22" stroke="#EF4444" stroke-opacity="0.45"/>
+    <circle cx="180" cy="15" r="4" fill="#EF4444"/>
+    <text x="190" y="19" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">REC 00:42</text>
+
+    <rect x="270" y="0" width="80" height="30" rx="15" fill="#22C55E" fill-opacity="0.16" stroke="#22C55E" stroke-opacity="0.45"/>
+    <text x="310" y="19" text-anchor="middle" fill="#22C55E" font-family="Inter, sans-serif" font-size="11.5" font-weight="700">Good</text>
+  </g>
+
+  <!-- Center Caller Avatar & Info -->
+  <circle cx="195" cy="224" r="68" fill="#22C55E" fill-opacity="0.09" stroke="#22C55E" stroke-opacity="0.22"/>
+  <circle cx="195" cy="224" r="52" fill="#F59E0B" fill-opacity="0.22" stroke="#F59E0B" stroke-opacity="0.65" stroke-width="1.6"/>
+  <text x="195" y="238" text-anchor="middle" fill="#F59E0B" font-family="Plus Jakarta Sans, sans-serif" font-size="38" font-weight="700">B</text>
+
+  <text x="195" y="324" text-anchor="middle" fill="#F8FAFC" font-family="Plus Jakarta Sans, sans-serif" font-size="28" font-weight="700">Baba</text>
+  <text x="195" y="348" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="13">+880 1704 ••••••</text>
+
+  <!-- Connected Badge + Timer -->
+  <rect x="139" y="366" width="112" height="28" rx="14" fill="#22C55E" fill-opacity="0.16" stroke="#22C55E" stroke-opacity="0.4"/>
+  <text x="195" y="384" text-anchor="middle" fill="#22C55E" font-family="Inter, sans-serif" font-size="12" font-weight="700">Connected</text>
+
+  <text x="195" y="438" text-anchor="middle" fill="#F8FAFC" font-family="JetBrains Mono, monospace" font-size="36" font-weight="700" letter-spacing="2">01:24</text>
+
+  <!-- Glass Control Grid (2 rows x 3 buttons) -->
+  <g transform="translate(45, 488)" font-family="Inter, sans-serif" text-anchor="middle">
+    <!-- Row 1 -->
+    <g transform="translate(40, 0)">
+      <circle cx="0" cy="34" r="32" fill="url(#glassBtn)" stroke="#FFFFFF" stroke-opacity="0.24"/>
+      <rect x="-5" y="21" width="10" height="16" rx="5" fill="none" stroke="#F8FAFC" stroke-width="2"/>
+      <path d="M-10 34a10 10 0 0 0 20 0M0 44v4" stroke="#F8FAFC" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <text x="0" y="84" fill="#CBD5E1" font-size="12">Mute</text>
+    </g>
+    <g transform="translate(150, 0)">
+      <circle cx="0" cy="34" r="32" fill="#38BDF8" fill-opacity="0.26" stroke="#38BDF8" stroke-opacity="0.7"/>
+      <path d="M-9 30h5l6-6v20l-6-6h-5z" fill="#38BDF8"/>
+      <path d="M6 29a7 7 0 0 1 0 10" stroke="#38BDF8" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <text x="0" y="84" fill="#38BDF8" font-size="12" font-weight="600">Speaker</text>
+    </g>
+    <g transform="translate(260, 0)">
+      <circle cx="0" cy="34" r="32" fill="url(#glassBtn)" stroke="#FFFFFF" stroke-opacity="0.24"/>
+      <rect x="-7" y="24" width="4.5" height="20" rx="1.5" fill="#F8FAFC"/>
+      <rect x="2.5" y="24" width="4.5" height="20" rx="1.5" fill="#F8FAFC"/>
+      <text x="0" y="84" fill="#CBD5E1" font-size="12">Hold</text>
+    </g>
+
+    <!-- Row 2 -->
+    <g transform="translate(40, 112)">
+      <circle cx="0" cy="34" r="32" fill="#EF4444" fill-opacity="0.24" stroke="#EF4444" stroke-opacity="0.65"/>
+      <circle cx="0" cy="34" r="9" fill="#EF4444"/>
+      <text x="0" y="84" fill="#FCA5A5" font-size="12" font-weight="600">Recording</text>
+    </g>
+    <g transform="translate(150, 112)">
+      <circle cx="0" cy="34" r="32" fill="url(#glassBtn)" stroke="#FFFFFF" stroke-opacity="0.24"/>
+      <rect x="-9" y="24" width="18" height="20" rx="3" fill="none" stroke="#F8FAFC" stroke-width="2"/>
+      <line x1="-5" y1="30" x2="5" y2="30" stroke="#F8FAFC" stroke-width="1.8"/>
+      <line x1="-5" y1="36" x2="3" y2="36" stroke="#F8FAFC" stroke-width="1.8"/>
+      <text x="0" y="84" fill="#CBD5E1" font-size="12">Notes</text>
+    </g>
+    <g transform="translate(260, 112)">
+      <circle cx="0" cy="34" r="32" fill="url(#glassBtn)" stroke="#FFFFFF" stroke-opacity="0.24"/>
+      <rect x="-10" y="38" width="4" height="6" rx="1" fill="#22C55E"/>
+      <rect x="-2" y="33" width="4" height="11" rx="1" fill="#22C55E"/>
+      <rect x="6" y="26" width="4" height="18" rx="1" fill="#22C55E"/>
+      <text x="0" y="84" fill="#CBD5E1" font-size="12">Audio HD</text>
+    </g>
+  </g>
+
+  <!-- Crimson End Call Button -->
+  <circle cx="195" cy="756" r="36" fill="#EF4444"/>
+  <path d="M179 758c6-5.5 26-5.5 32 0l-3 5-5-2v-3c-5-1.5-11-1.5-16 0v3l-5 2z" fill="#FFFFFF"/>
+
+  <rect x="135" y="832" width="120" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.32"/>
+</svg>

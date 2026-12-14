@@ -1,0 +1,8 @@
+{
+  "name": "Family Contact",
+  "description": "A native Android SIP client using Linphone SDK, featuring secure authentication, call management, and Jetpack Compose UI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

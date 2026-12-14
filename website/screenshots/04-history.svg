@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" width="390" height="844">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#050811"/>
+      <stop offset="50%" stop-color="#0A1328"/>
+      <stop offset="100%" stop-color="#060A14"/>
+    </linearGradient>
+    <radialGradient id="orb" cx="0.82" cy="0.18" r="0.5">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#CBD5E1" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="390" height="844" fill="url(#bg)"/>
+  <rect width="390" height="844" fill="url(#orb)"/>
+
+  <text x="28" y="34" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="14" font-weight="600">9:45</text>
+
+  <!-- Header -->
+  <text x="24" y="84" fill="#F8FAFC" font-family="Plus Jakarta Sans, sans-serif" font-size="24" font-weight="700">Call History</text>
+  <rect x="286" y="62" width="80" height="30" rx="15" fill="#EF4444" fill-opacity="0.16" stroke="#EF4444" stroke-opacity="0.4"/>
+  <text x="326" y="81" text-anchor="middle" fill="#FCA5A5" font-family="Inter, sans-serif" font-size="12" font-weight="600">Clear All</text>
+
+  <!-- Filter Chips -->
+  <g transform="translate(24, 104)" font-family="Inter, sans-serif" font-size="12">
+    <rect x="0" y="0" width="60" height="30" rx="15" fill="#38BDF8" fill-opacity="0.22" stroke="#38BDF8" stroke-opacity="0.6"/>
+    <text x="30" y="19" text-anchor="middle" fill="#38BDF8" font-weight="600">All</text>
+    <rect x="68" y="0" width="88" height="30" rx="15" fill="#94A3B8" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.16"/>
+    <text x="112" y="19" text-anchor="middle" fill="#94A3B8">Outgoing</text>
+    <rect x="164" y="0" width="90" height="30" rx="15" fill="#94A3B8" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.16"/>
+    <text x="209" y="19" text-anchor="middle" fill="#94A3B8">Recorded</text>
+  </g>
+
+  <!-- History Entries -->
+  <g transform="translate(20, 154)" font-family="Plus Jakarta Sans, Inter, sans-serif">
+    <!-- Entry 1 -->
+    <g transform="translate(0, 0)">
+      <rect width="350" height="106" rx="22" fill="url(#card)" stroke="#FFFFFF" stroke-opacity="0.2"/>
+      <circle cx="34" cy="36" r="19" fill="#F59E0B" fill-opacity="0.22" stroke="#F59E0B" stroke-opacity="0.55"/>
+      <text x="34" y="42" text-anchor="middle" fill="#F59E0B" font-size="16" font-weight="700">B</text>
+      <text x="64" y="32" fill="#F8FAFC" font-size="15.5" font-weight="700">Baba</text>
+      <text x="64" y="50" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11.5">Outgoing • 01:24 • Today, 9:43 AM</text>
+      <rect x="64" y="64" width="76" height="22" rx="11" fill="#F59E0B" fill-opacity="0.16" stroke="#F59E0B" stroke-opacity="0.4"/>
+      <text x="102" y="79" text-anchor="middle" fill="#F59E0B" font-size="10.5" font-weight="600">Emergency</text>
+      <rect x="148" y="64" width="66" height="22" rx="11" fill="#38BDF8" fill-opacity="0.16" stroke="#38BDF8" stroke-opacity="0.4"/>
+      <text x="181" y="79" text-anchor="middle" fill="#38BDF8" font-size="10.5" font-weight="600">WAV Rec</text>
+      <circle cx="316" cy="40" r="18" fill="#22C55E" fill-opacity="0.22" stroke="#22C55E" stroke-opacity="0.5"/>
+      <path d="M311 35c0 5 4 9 9 9l2-2 3 1v2c-8 0-15-7-15-15h2l1 3z" fill="#22C55E"/>
+    </g>
+
+    <!-- Entry 2 -->
+    <g transform="translate(0, 120)">
+      <rect width="350" height="96" rx="22" fill="url(#card)" stroke="#FFFFFF" stroke-opacity="0.2"/>
+      <circle cx="34" cy="36" r="19" fill="#F43F5E" fill-opacity="0.22" stroke="#F43F5E" stroke-opacity="0.55"/>
+      <text x="34" y="42" text-anchor="middle" fill="#F43F5E" font-size="16" font-weight="700">M</text>
+      <text x="64" y="32" fill="#F8FAFC" font-size="15.5" font-weight="700">Ma</text>
+      <text x="64" y="50" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11.5">Outgoing • 03:12 • Yesterday, 8:15 PM</text>
+      <rect x="64" y="62" width="60" height="22" rx="11" fill="#22C55E" fill-opacity="0.15" stroke="#22C55E" stroke-opacity="0.4"/>
+      <text x="94" y="77" text-anchor="middle" fill="#22C55E" font-size="10.5" font-weight="600">Family</text>
+      <circle cx="316" cy="40" r="18" fill="#22C55E" fill-opacity="0.22" stroke="#22C55E" stroke-opacity="0.5"/>
+      <path d="M311 35c0 5 4 9 9 9l2-2 3 1v2c-8 0-15-7-15-15h2l1 3z" fill="#22C55E"/>
+    </g>
+
+    <!-- Entry 3 -->
+    <g transform="translate(0, 230)">
+      <rect width="350" height="96" rx="22" fill="url(#card)" stroke="#FFFFFF" stroke-opacity="0.2"/>
+      <circle cx="34" cy="36" r="19" fill="#38BDF8" fill-opacity="0.22" stroke="#38BDF8" stroke-opacity="0.55"/>
+      <text x="34" y="42" text-anchor="middle" fill="#38BDF8" font-size="16" font-weight="700">S</text>
+      <text x="64" y="32" fill="#F8FAFC" font-size="15.5" font-weight="700">Sujon</text>
+      <text x="64" y="50" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11.5">Outgoing • 00:54 • Yesterday, 4:02 PM</text>
+      <rect x="64" y="62" width="66" height="22" rx="11" fill="#38BDF8" fill-opacity="0.16" stroke="#38BDF8" stroke-opacity="0.4"/>
+      <text x="97" y="77" text-anchor="middle" fill="#38BDF8" font-size="10.5" font-weight="600">WAV Rec</text>
+      <circle cx="316" cy="40" r="18" fill="#22C55E" fill-opacity="0.22" stroke="#22C55E" stroke-opacity="0.5"/>
+      <path d="M311 35c0 5 4 9 9 9l2-2 3 1v2c-8 0-15-7-15-15h2l1 3z" fill="#22C55E"/>
+    </g>
+
+    <!-- Entry 4 -->
+    <g transform="translate(0, 340)">
+      <rect width="350" height="84" rx="22" fill="url(#card)" stroke="#FFFFFF" stroke-opacity="0.2"/>
+      <circle cx="34" cy="42" r="19" fill="#14B8A6" fill-opacity="0.22" stroke="#14B8A6" stroke-opacity="0.55"/>
+      <text x="34" y="48" text-anchor="middle" fill="#14B8A6" font-size="16" font-weight="700">T</text>
+      <text x="64" y="38" fill="#F8FAFC" font-size="15.5" font-weight="700">Taslima</text>
+      <text x="64" y="56" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11.5">Outgoing • 02:08 • Dec 12, 6:40 PM</text>
+      <circle cx="316" cy="42" r="18" fill="#22C55E" fill-opacity="0.22" stroke="#22C55E" stroke-opacity="0.5"/>
+      <path d="M311 37c0 5 4 9 9 9l2-2 3 1v2c-8 0-15-7-15-15h2l1 3z" fill="#22C55E"/>
+    </g>
+
+    <!-- Entry 5 -->
+    <g transform="translate(0, 438)">
+      <rect width="350" height="84" rx="22" fill="url(#card)" stroke="#FFFFFF" stroke-opacity="0.2"/>
+      <circle cx="34" cy="42" r="19" fill="#6366F1" fill-opacity="0.22" stroke="#6366F1" stroke-opacity="0.55"/>
+      <text x="34" y="48" text-anchor="middle" fill="#818CF8" font-size="16" font-weight="700">N</text>
+      <text x="64" y="38" fill="#F8FAFC" font-size="15.5" font-weight="700">Nayeem</text>
+      <text x="64" y="56" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="11.5">Outgoing • 01:45 • Dec 11, 11:20 AM</text>
+      <circle cx="316" cy="42" r="18" fill="#22C55E" fill-opacity="0.22" stroke="#22C55E" stroke-opacity="0.5"/>
+      <path d="M311 37c0 5 4 9 9 9l2-2 3 1v2c-8 0-15-7-15-15h2l1 3z" fill="#22C55E"/>
+    </g>
+  </g>
+
+  <!-- Bottom Navigation Bar (History Active) -->
+  <rect x="0" y="766" width="390" height="78" fill="#060A14" fill-opacity="0.95"/>
+  <line x1="0" y1="766" x2="390" y2="766" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <path d="M70 783l-7 6v7h4.5v-4.5h5V796H77v-7z" fill="#94A3B8"/>
+  <text x="70" y="818" text-anchor="middle" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11">Home</text>
+
+  <rect x="169" y="776" width="52" height="28" rx="14" fill="#38BDF8" fill-opacity="0.18"/>
+  <circle cx="195" cy="790" r="7.5" fill="none" stroke="#38BDF8" stroke-width="1.8"/>
+  <path d="M195 786v4l3 2" stroke="#38BDF8" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <text x="195" y="818" text-anchor="middle" fill="#38BDF8" font-family="Inter, sans-serif" font-size="11" font-weight="600">History</text>
+
+  <circle cx="320" cy="790" r="6" fill="none" stroke="#94A3B8" stroke-width="1.7"/>
+  <circle cx="320" cy="790" r="2.2" fill="#94A3B8"/>
+  <text x="320" y="818" text-anchor="middle" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11">Settings</text>
+  <rect x="135" y="832" width="120" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.32"/>
+</svg>

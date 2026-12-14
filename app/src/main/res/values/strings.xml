@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Family Contact</string>
+    <string name="notification_channel_name">Ongoing SIP Calls</string>
+    <string name="notification_channel_desc">Keeps active SIP VoIP calls running smoothly in the background</string>
+    <string name="notification_action_hangup">End Call</string>
+    <string name="home_title">Quick Call</string>
+    <string name="home_subtitle">Approved contacts • Tap to call</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_history">History</string>
+    <string name="tab_settings">Settings</string>
+    <string name="call_restricted_notice">Calls are restricted to approved contacts only.</string>
+    <string name="mic_permission_required">Microphone permission is required to make SIP voice calls.</string>
+    <string name="video_permission_required">Microphone and Camera permissions are required for Video Calls.</string>
+    <string name="allow_action">Allow</string>
+    <string name="call_contact_cd">Call %1$s</string>
+    <string name="video_call_contact_cd">Video call %1$s</string>
+    <string name="emergency_notice_badge">IMPORTANT NOTICE</string>
+    <string name="emergency_notice_title">Emergency Use Only</string>
+    <string name="emergency_notice_message">Please use this app only during emergencies. Calling is limited to your approved family contacts—keep calls responsible and urgent.</string>
+    <string name="emergency_notice_confirm">I Understand</string>
+    <string name="app_info_section_title">App Info</string>
+    <string name="app_info_credit_label">Credit</string>
+    <string name="app_info_credit_name">Nayeem Sheikh</string>
+    <string name="app_info_version_label">Version</string>
+</resources>
