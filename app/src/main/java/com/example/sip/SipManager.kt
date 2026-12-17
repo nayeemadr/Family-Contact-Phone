@@ -14,6 +14,7 @@ import android.provider.MediaStore
 import android.view.TextureView
 import com.example.data.AllowedContact
 import com.example.data.AllowedContacts
+import com.example.data.BalanceParser
 import com.example.data.DeviceContactsLoader
 import com.example.data.DialFormatStyle
 import com.example.data.db.AppDatabase
@@ -36,6 +37,8 @@ import kotlinx.coroutines.launch
 import org.linphone.core.Account
 import org.linphone.core.Call
 import org.linphone.core.CallStats
+import org.linphone.core.ChatMessage
+import org.linphone.core.ChatRoom
 import org.linphone.core.Content
 import org.linphone.core.Core
 import org.linphone.core.CoreListenerStub
@@ -92,6 +95,12 @@ data class CallCompletedEvent(
   val direction: String,
   val durationSeconds: Long,
   val recordingFilePath: String?,
+)
+
+data class SipBalanceUpdate(
+  val amount: Double,
+  val currency: String,
+  val source: String = "SIP",
 )
 
 object SipManager {
@@ -197,6 +206,9 @@ object SipManager {
   private val _completedCalls = MutableSharedFlow<CallCompletedEvent>(extraBufferCapacity = 8)
   val completedCalls: SharedFlow<CallCompletedEvent> = _completedCalls.asSharedFlow()
 
+  private val _balanceUpdates = MutableSharedFlow<SipBalanceUpdate>(extraBufferCapacity = 8)
+  val balanceUpdates: SharedFlow<SipBalanceUpdate> = _balanceUpdates.asSharedFlow()
+
   private val coreListener =
     object : CoreListenerStub() {
       override fun onAccountRegistrationStateChanged(
@@ -215,6 +227,7 @@ object SipManager {
           }
           RegistrationState.Ok -> {
             _registrationState.value = SipRegistrationState.Registered(user, domain)
+            inspectSipBalanceText(message)
             val queued = pendingOutgoingAfterRegister
             if (queued != null) {
               pendingOutgoingAfterRegister = null
@@ -268,8 +281,8 @@ object SipManager {
         eventName: String,
         content: Content?,
       ) {
+        val body = content?.utf8Text.orEmpty()
         if (eventName.equals("message-summary", ignoreCase = true)) {
-          val body = content?.utf8Text.orEmpty()
           val waitingYes =
             Regex("Messages-Waiting\\s*:\\s*yes", RegexOption.IGNORE_CASE).containsMatchIn(body)
           val countMatch =
@@ -277,6 +290,22 @@ object SipManager {
           val unread = countMatch?.groupValues?.getOrNull(1)?.toIntOrNull() ?: if (waitingYes) 1 else 0
           _mwiUnreadCount.value = if (waitingYes) unread.coerceAtLeast(1) else 0
         }
+        if (
+          eventName.contains("balance", ignoreCase = true) ||
+            eventName.contains("credit", ignoreCase = true) ||
+            eventName.contains("account", ignoreCase = true)
+        ) {
+          BalanceParser.parseFromText(body)?.let { parsed ->
+            _balanceUpdates.tryEmit(SipBalanceUpdate(parsed.amount, parsed.currency, "SIP"))
+          }
+        } else {
+          inspectSipBalanceText(body)
+        }
+      }
+
+      override fun onMessageReceived(core: Core, chatRoom: ChatRoom, message: ChatMessage) {
+        val text = runCatching { message.utf8Text }.getOrNull().orEmpty()
+        inspectSipBalanceText(text)
       }
 
       override fun onCallStatsUpdated(core: Core, call: Call, stats: CallStats) {
@@ -351,6 +380,7 @@ object SipManager {
             pendingRetriesByPtr.remove(callPtr)?.let { retry ->
               preferredDialStyle = retry.attemptedStyle
             }
+            inspectCallBalanceHeaders(call)
             configureAudioForCall(speaker = _isSpeakerOn.value)
             val startAt =
               callConnectedStartByPtr.getOrPut(callPtr) { SystemClock.elapsedRealtime() }
@@ -501,6 +531,7 @@ object SipManager {
             pendingRecordPtrs.remove(callPtr)
 
             if (state == Call.State.End || state == Call.State.Error) {
+              inspectCallBalanceHeaders(call)
               val connectedStart = callConnectedStartByPtr.remove(callPtr)
               val durationSec =
                 if (connectedStart != null) {
@@ -1788,6 +1819,35 @@ object SipManager {
       message.isNotBlank() -> "Call failed: $message"
       isAbnormalReason -> "Call failed: ${reason.name}"
       else -> "Call failed"
+    }
+  }
+
+  private fun inspectSipBalanceText(rawText: String?) {
+    if (rawText.isNullOrBlank()) return
+    BalanceParser.parseFromSipText(rawText)?.let { parsed ->
+      _balanceUpdates.tryEmit(SipBalanceUpdate(parsed.amount, parsed.currency, "SIP"))
+    }
+  }
+
+  private fun inspectCallBalanceHeaders(call: Call) {
+    val headerNames =
+      listOf(
+        "X-Balance",
+        "Balance",
+        "X-Account-Balance",
+        "X-Credit",
+        "X-Remaining-Balance",
+        "P-Charge-Info",
+      )
+    val remoteParams = runCatching { call.remoteParams }.getOrNull() ?: return
+    for (name in headerNames) {
+      val value = runCatching { remoteParams.getCustomHeader(name) }.getOrNull()?.trim()
+      if (!value.isNullOrEmpty()) {
+        BalanceParser.parseFromText(value)?.let { parsed ->
+          _balanceUpdates.tryEmit(SipBalanceUpdate(parsed.amount, parsed.currency, "SIP"))
+          return
+        }
+      }
     }
   }
 

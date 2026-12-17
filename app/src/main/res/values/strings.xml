@@ -22,4 +22,21 @@
     <string name="app_info_credit_label">Credit</string>
     <string name="app_info_credit_name">Nayeem Sheikh</string>
     <string name="app_info_version_label">Version</string>
+    <string name="balance_label">BALANCE</string>
+    <string name="balance_not_set">Tap to set balance</string>
+    <string name="balance_refresh_cd">Refresh balance</string>
+    <string name="balance_edit_cd">Edit balance</string>
+    <string name="balance_live_badge">LIVE</string>
+    <string name="balance_tracked_badge">TRACKED</string>
+    <string name="balance_dialog_title">Account Balance</string>
+    <string name="balance_dialog_subtitle">Track your SIP recharge balance and auto-deduct per call, or sync live from your SIP server.</string>
+    <string name="balance_amount_label">Current Balance</string>
+    <string name="balance_rate_label">Call Rate per Minute (optional)</string>
+    <string name="balance_currency_label">Currency</string>
+    <string name="balance_save_action">Save Balance</string>
+    <string name="balance_cancel_action">Cancel</string>
+    <string name="balance_sync_now_action">Sync Live Now</string>
+    <string name="balance_settings_title">Account Balance</string>
+    <string name="balance_settings_manage">Update Balance &amp; Call Rate</string>
 </resources>
+

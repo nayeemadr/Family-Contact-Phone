@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.BuildConfig
 import com.example.data.AllowedContact
 import com.example.data.AllowedContacts
+import com.example.data.BalanceRepository
 import com.example.data.CredentialStore
 import com.example.data.DialerSettings
 import com.example.data.SettingsStore
@@ -66,8 +67,12 @@ class SipDialerViewModel(application: Application) : AndroidViewModel(applicatio
   private val credentialStore = CredentialStore(application)
   private val settingsStore = SettingsStore(application)
   private val repository = SipRepository(AppDatabase.getInstance(application))
+  private val balanceRepository = BalanceRepository()
 
   val approvedContacts: List<AllowedContact> = AllowedContacts.all
+
+  val hasLiveBalanceApi: Boolean
+    get() = resolveConfiguredBalanceUrl() != null
 
   private val _loginForm = MutableStateFlow(LoginFormState())
   val loginForm: StateFlow<LoginFormState> = _loginForm.asStateFlow()
@@ -94,6 +99,9 @@ class SipDialerViewModel(application: Application) : AndroidViewModel(applicatio
 
   private val _deviceTelemetry = MutableStateFlow(readDeviceTelemetry())
   val deviceTelemetry: StateFlow<DeviceTelemetry> = _deviceTelemetry.asStateFlow()
+
+  private val _isRefreshingBalance = MutableStateFlow(false)
+  val isRefreshingBalance: StateFlow<Boolean> = _isRefreshingBalance.asStateFlow()
 
   private val _snackbarMessages = MutableSharedFlow<String>(extraBufferCapacity = 16)
   val snackbarMessages: SharedFlow<String> = _snackbarMessages.asSharedFlow()
@@ -167,6 +175,16 @@ class SipDialerViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     viewModelScope.launch {
+      SipManager.balanceUpdates.collect { update ->
+        settingsStore.setLiveBalance(
+          amount = update.amount,
+          currency = update.currency,
+          source = update.source,
+        )
+      }
+    }
+
+    viewModelScope.launch {
       SipManager.completedCalls.collect { event ->
         try {
           val approved = AllowedContacts.findByNumber(event.remoteNumber)
@@ -187,6 +205,12 @@ class SipDialerViewModel(application: Application) : AndroidViewModel(applicatio
           )
           _activeCallNotes.value = ""
           _activeCallTags.value = emptySet()
+
+          if (hasLiveBalanceApi) {
+            refreshBalance(silent = true)
+          } else if (event.durationSeconds > 0L) {
+            settingsStore.deductCallCost(event.durationSeconds)
+          }
         } catch (e: Exception) {
           _snackbarMessages.tryEmit("Failed to save call log: ${e.localizedMessage}")
         }
@@ -221,6 +245,9 @@ class SipDialerViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     autoLoginIfSaved()
+    if (hasLiveBalanceApi) {
+      refreshBalance(silent = true)
+    }
   }
 
   private fun autoLoginIfSaved() {
@@ -412,6 +439,76 @@ class SipDialerViewModel(application: Application) : AndroidViewModel(applicatio
   fun setAutoRecordAllCalls(enabled: Boolean) =
     viewModelScope.launch { settingsStore.setAutoRecordAllCalls(enabled) }
 
+  fun refreshBalance(silent: Boolean = false) {
+    val balanceUrl = resolveConfiguredBalanceUrl()
+    if (balanceUrl == null) {
+      if (!silent) {
+        _snackbarMessages.tryEmit("Tap Balance to update your amount or set SIP_BALANCE_URL in Secrets.")
+      }
+      return
+    }
+    if (_isRefreshingBalance.value) return
+    val form = _loginForm.value
+    val fallbackCurrency = settings.value.balanceCurrency
+    viewModelScope.launch {
+      _isRefreshingBalance.value = true
+      try {
+        val result =
+          balanceRepository.fetchFromApi(
+            urlTemplate = balanceUrl,
+            username = form.username,
+            password = form.password,
+            domain = form.domain,
+            fallbackCurrency = fallbackCurrency,
+          )
+        result
+          .onSuccess { parsed ->
+            settingsStore.setLiveBalance(
+              amount = parsed.amount,
+              currency = parsed.currency,
+              source = "API",
+            )
+            if (!silent) {
+              _snackbarMessages.tryEmit("Balance updated")
+            }
+          }
+          .onFailure { err ->
+            if (!silent) {
+              _snackbarMessages.tryEmit(
+                "Balance refresh failed: ${err.localizedMessage ?: "Check connection"}"
+              )
+            }
+          }
+      } finally {
+        _isRefreshingBalance.value = false
+      }
+    }
+  }
+
+  fun saveManualBalance(amount: Double, currency: String, ratePerMinute: Double) {
+    viewModelScope.launch {
+      settingsStore.setManualBalance(
+        amount = amount,
+        currency = currency,
+        ratePerMinute = ratePerMinute,
+      )
+      _snackbarMessages.tryEmit("Account balance updated")
+    }
+  }
+
+  fun clearBalance() {
+    viewModelScope.launch {
+      settingsStore.clearBalance()
+      _snackbarMessages.tryEmit("Balance cleared")
+    }
+  }
+
+  private fun resolveConfiguredBalanceUrl(): String? {
+    val raw = BuildConfig.SIP_BALANCE_URL.trim()
+    if (raw.isEmpty() || raw == PLACEHOLDER_SIP_BALANCE_URL) return null
+    return raw
+  }
+
   fun showMessage(message: String) {
     _snackbarMessages.tryEmit(message)
   }
@@ -449,5 +546,6 @@ class SipDialerViewModel(application: Application) : AndroidViewModel(applicatio
     private const val PLACEHOLDER_SIP_DOMAIN = "YOUR_SIP_DOMAIN"
     private const val PLACEHOLDER_SIP_USERNAME = "YOUR_SIP_USERNAME"
     private const val PLACEHOLDER_SIP_PASSWORD = "YOUR_SIP_PASSWORD"
+    private const val PLACEHOLDER_SIP_BALANCE_URL = "YOUR_SIP_BALANCE_URL"
   }
 }

@@ -4,9 +4,9 @@ window.APP_CONFIG = {
   appName: "Family Contact",
   packageName: "com.nayeem.family",
   version: "1.0",
-  apkSize: "78 MB",
+  apkSize: "25 MB",
   minAndroid: "Android 7.0+",
-  architecture: "ARM64 / ARMv7 (16 KB Aligned)",
+  architecture: "ARM64 (16 KB Aligned)",
   creditName: "Nayeem Sheikh",
   // যদি Vercel CLI দিয়ে deploy করেন, তাহলে debug.apk ফাইলটি downloads/Family-Contact-v1.0.apk হিসেবে রেখে দিন।
   // অথবা GitHub Releases / Cloudflare R2 / Google Drive ডাইরেক্ট ডাউনলোড লিংক নিচে বসিয়ে দিন:

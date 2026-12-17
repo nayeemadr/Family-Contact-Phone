@@ -48,6 +48,7 @@ import com.example.sip.SipCallState
 import com.example.ui.ActiveScreen
 import com.example.ui.MainTab
 import com.example.ui.SipDialerViewModel
+import com.example.ui.components.BalanceEditDialog
 import com.example.ui.components.EmergencyNoticeDialog
 import com.example.ui.screens.HistoryScreen
 import com.example.ui.screens.HomeScreen
@@ -144,6 +145,9 @@ private fun SipDialerApp(
   val telemetry by viewModel.deviceTelemetry.collectAsStateWithLifecycle()
   val activeCallNotes by viewModel.activeCallNotes.collectAsStateWithLifecycle()
   val activeCallTags by viewModel.activeCallTags.collectAsStateWithLifecycle()
+  val isRefreshingBalance by viewModel.isRefreshingBalance.collectAsStateWithLifecycle()
+
+  var showBalanceDialog by remember { mutableStateOf(false) }
 
   val snackbarHostState = remember { SnackbarHostState() }
 
@@ -226,6 +230,10 @@ private fun SipDialerApp(
                     username = loginForm.username,
                     registrationState = registrationState,
                     settings = settings,
+                    isRefreshingBalance = isRefreshingBalance,
+                    hasLiveBalanceApi = viewModel.hasLiveBalanceApi,
+                    onRefreshBalance = { viewModel.refreshBalance(silent = false) },
+                    onOpenBalanceDialog = { showBalanceDialog = true },
                     onCallContact = viewModel::callContact,
                     onReconnectSip = viewModel::reconnectSip,
                     onPermissionMessage = viewModel::showMessage,
@@ -245,6 +253,9 @@ private fun SipDialerApp(
                 MainTab.SETTINGS -> {
                   SettingsScreen(
                     settings = settings,
+                    hasLiveBalanceApi = viewModel.hasLiveBalanceApi,
+                    onOpenBalanceDialog = { showBalanceDialog = true },
+                    onRefreshBalance = { viewModel.refreshBalance(silent = false) },
                     onToggleHideCallerId = viewModel::setHideCallerIdAlways,
                     onToggleVideo = viewModel::setVideoEnabled,
                     onToggleAutoRecord = viewModel::setAutoRecordAllCalls,
@@ -308,6 +319,19 @@ private fun SipDialerApp(
         activeScreen != ActiveScreen.IN_CALL
     ) {
       EmergencyNoticeDialog(onConfirm = onDismissEmergencyNotice)
+    }
+
+    if (showBalanceDialog && !isInPipMode && activeScreen != ActiveScreen.IN_CALL) {
+      BalanceEditDialog(
+        settings = settings,
+        hasLiveBalanceApi = viewModel.hasLiveBalanceApi,
+        isRefreshingBalance = isRefreshingBalance,
+        onSyncLiveNow = { viewModel.refreshBalance(silent = false) },
+        onSave = { amount, currency, rate ->
+          viewModel.saveManualBalance(amount = amount, currency = currency, ratePerMinute = rate)
+        },
+        onDismiss = { showBalanceDialog = false },
+      )
     }
 
     if (!isInPipMode) {

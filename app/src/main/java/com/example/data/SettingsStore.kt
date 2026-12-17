@@ -2,7 +2,9 @@ package com.example.data
 
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -22,6 +24,11 @@ data class DialerSettings(
   val autoRecordAllCalls: Boolean = false,
   val lastDialedNumber: String = "",
   val customTags: Set<String> = DEFAULT_TAGS,
+  val balanceAmount: Double? = null,
+  val balanceCurrency: String = "৳",
+  val callRatePerMinute: Double = 0.0,
+  val balanceSource: String = "",
+  val balanceUpdatedAtMs: Long = 0L,
 ) {
   fun resolvedSpeedDial(slot: Int): String? {
     val explicit = speedDialSlots[slot]?.trim().orEmpty()
@@ -62,6 +69,11 @@ class SettingsStore(private val context: Context) {
           autoRecordAllCalls = prefs[KEY_AUTO_RECORD] ?: false,
           lastDialedNumber = prefs[KEY_LAST_DIALED].orEmpty(),
           customTags = prefs[KEY_CUSTOM_TAGS] ?: DialerSettings.DEFAULT_TAGS,
+          balanceAmount = prefs[KEY_BALANCE_AMOUNT],
+          balanceCurrency = prefs[KEY_BALANCE_CURRENCY] ?: "৳",
+          callRatePerMinute = prefs[KEY_CALL_RATE_PER_MIN] ?: 0.0,
+          balanceSource = prefs[KEY_BALANCE_SOURCE].orEmpty(),
+          balanceUpdatedAtMs = prefs[KEY_BALANCE_UPDATED_AT] ?: 0L,
         )
       }
 
@@ -126,6 +138,48 @@ class SettingsStore(private val context: Context) {
     }
   }
 
+  suspend fun setManualBalance(amount: Double, currency: String, ratePerMinute: Double) {
+    dataStore.edit { prefs ->
+      prefs[KEY_BALANCE_AMOUNT] = amount.coerceAtLeast(0.0)
+      prefs[KEY_BALANCE_CURRENCY] = BalanceParser.normalizeCurrency(currency)
+      prefs[KEY_CALL_RATE_PER_MIN] = ratePerMinute.coerceAtLeast(0.0)
+      prefs[KEY_BALANCE_SOURCE] = "MANUAL"
+      prefs[KEY_BALANCE_UPDATED_AT] = System.currentTimeMillis()
+    }
+  }
+
+  suspend fun setLiveBalance(amount: Double, currency: String, source: String) {
+    dataStore.edit { prefs ->
+      prefs[KEY_BALANCE_AMOUNT] = amount
+      prefs[KEY_BALANCE_CURRENCY] = BalanceParser.normalizeCurrency(currency)
+      prefs[KEY_BALANCE_SOURCE] = source
+      prefs[KEY_BALANCE_UPDATED_AT] = System.currentTimeMillis()
+    }
+  }
+
+  suspend fun deductCallCost(durationSeconds: Long) {
+    if (durationSeconds <= 0L) return
+    dataStore.edit { prefs ->
+      val source = prefs[KEY_BALANCE_SOURCE].orEmpty()
+      val current = prefs[KEY_BALANCE_AMOUNT] ?: return@edit
+      val ratePerMin = prefs[KEY_CALL_RATE_PER_MIN] ?: 0.0
+      if (source == "MANUAL" && ratePerMin > 0.0) {
+        val cost = (durationSeconds.toDouble() / 60.0) * ratePerMin
+        prefs[KEY_BALANCE_AMOUNT] = (current - cost).coerceAtLeast(0.0)
+        prefs[KEY_BALANCE_UPDATED_AT] = System.currentTimeMillis()
+      }
+    }
+  }
+
+  suspend fun clearBalance() {
+    dataStore.edit { prefs ->
+      prefs.remove(KEY_BALANCE_AMOUNT)
+      prefs.remove(KEY_BALANCE_SOURCE)
+      prefs.remove(KEY_BALANCE_UPDATED_AT)
+      prefs[KEY_CALL_RATE_PER_MIN] = 0.0
+    }
+  }
+
   companion object {
     private val KEY_VOICEMAIL_NUMBER = stringPreferencesKey("voicemail_number")
     private val KEY_EMERGENCY_NUMBERS = stringSetPreferencesKey("emergency_numbers")
@@ -135,5 +189,11 @@ class SettingsStore(private val context: Context) {
     private val KEY_AUTO_RECORD = booleanPreferencesKey("auto_record_all_calls")
     private val KEY_LAST_DIALED = stringPreferencesKey("last_dialed_number")
     private val KEY_CUSTOM_TAGS = stringSetPreferencesKey("custom_tags")
+    private val KEY_BALANCE_AMOUNT = doublePreferencesKey("balance_amount")
+    private val KEY_BALANCE_CURRENCY = stringPreferencesKey("balance_currency")
+    private val KEY_CALL_RATE_PER_MIN = doublePreferencesKey("call_rate_per_minute")
+    private val KEY_BALANCE_SOURCE = stringPreferencesKey("balance_source")
+    private val KEY_BALANCE_UPDATED_AT = longPreferencesKey("balance_updated_at")
   }
 }
+

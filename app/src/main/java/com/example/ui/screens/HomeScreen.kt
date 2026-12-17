@@ -34,9 +34,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.MicOff
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Videocam
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -57,6 +61,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -66,12 +71,14 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.R
 import com.example.data.AllowedContact
+import com.example.data.BalanceParser
 import com.example.data.ContactAccent
 import com.example.data.DialerSettings
 import com.example.sip.SipRegistrationState
 import com.example.ui.components.LiquidGlassBackground
 import com.example.ui.components.LiquidGlassCard
 import com.example.ui.components.LiquidGlassCircleButton
+import kotlin.math.floor
 import com.example.ui.theme.AccentAmber
 import com.example.ui.theme.AccentCyan
 import com.example.ui.theme.AccentEmerald
@@ -91,6 +98,10 @@ fun HomeScreen(
   username: String,
   registrationState: SipRegistrationState,
   settings: DialerSettings,
+  isRefreshingBalance: Boolean,
+  hasLiveBalanceApi: Boolean,
+  onRefreshBalance: () -> Unit,
+  onOpenBalanceDialog: () -> Unit,
   onCallContact: (AllowedContact, Boolean) -> Unit,
   onReconnectSip: () -> Unit,
   onPermissionMessage: (String) -> Unit,
@@ -211,11 +222,22 @@ fun HomeScreen(
         modifier =
           Modifier.widthIn(max = if (isWideScreen) 840.dp else 520.dp)
             .fillMaxSize()
-            .padding(top = 12.dp),
+            .padding(top = 10.dp),
       ) {
+        // Top Account Balance Bar
+        HomeBalanceTopCard(
+          settings = settings,
+          isRefreshingBalance = isRefreshingBalance,
+          hasLiveBalanceApi = hasLiveBalanceApi,
+          onRefreshClick = onRefreshBalance,
+          onEditClick = onOpenBalanceDialog,
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
         // Centered Hero Header: Quick Call, Approved contacts & Online status
         Column(
-          modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+          modifier = Modifier.fillMaxWidth(),
           horizontalAlignment = Alignment.CenterHorizontally,
         ) {
           Text(
@@ -501,6 +523,185 @@ private fun HomeStatusIndicatorPill(
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
+    }
+  }
+}
+
+@Composable
+private fun HomeBalanceTopCard(
+  settings: DialerSettings,
+  isRefreshingBalance: Boolean,
+  hasLiveBalanceApi: Boolean,
+  onRefreshClick: () -> Unit,
+  onEditClick: () -> Unit,
+) {
+  val amount = settings.balanceAmount
+  val isLowBalance = amount != null && amount < 10.0
+  val accentColor =
+    when {
+      isLowBalance -> StatusAmber
+      amount != null -> TertiaryEmerald
+      else -> MaterialTheme.colorScheme.primary
+    }
+  val isLiveSource = settings.balanceSource == "API" || settings.balanceSource == "SIP"
+  val isTrackedSource = settings.balanceSource == "MANUAL" && settings.callRatePerMinute > 0.0
+  val cardInteraction = remember { MutableInteractionSource() }
+
+  LiquidGlassCard(
+    shape = RoundedCornerShape(22.dp),
+    tintColor = accentColor.copy(alpha = 0.12f),
+    modifier =
+      Modifier.fillMaxWidth()
+        .clip(RoundedCornerShape(22.dp))
+        .clickable(
+          interactionSource = cardInteraction,
+          indication = ripple(bounded = true, color = Color.White),
+          onClick = onEditClick,
+        )
+        .testTag("home_balance_card"),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      // Glowing Wallet Emblem
+      Box(
+        modifier =
+          Modifier.size(42.dp)
+            .clip(CircleShape)
+            .background(
+              Brush.linearGradient(
+                colors = listOf(accentColor.copy(alpha = 0.34f), accentColor.copy(alpha = 0.12f))
+              )
+            )
+            .border(
+              width = 1.dp,
+              color = accentColor.copy(alpha = 0.65f),
+              shape = CircleShape,
+            ),
+        contentAlignment = Alignment.Center,
+      ) {
+        Icon(
+          painter = painterResource(R.drawable.ic_balance_wallet),
+          contentDescription = stringResource(R.string.balance_label),
+          tint = accentColor,
+          modifier = Modifier.size(20.dp),
+        )
+      }
+
+      Spacer(modifier = Modifier.width(12.dp))
+
+      // Balance Label + Value + Optional Remaining Minutes
+      Column(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+      ) {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+          Text(
+            text = stringResource(R.string.balance_label),
+            fontFamily = JetBrainsMonoFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 10.sp,
+            letterSpacing = 1.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          if (isLiveSource || isTrackedSource) {
+            Box(
+              modifier =
+                Modifier.clip(CircleShape)
+                  .background(accentColor.copy(alpha = 0.18f))
+                  .border(0.8.dp, accentColor.copy(alpha = 0.45f), CircleShape)
+                  .padding(horizontal = 6.dp, vertical = 1.dp)
+            ) {
+              Text(
+                text =
+                  if (isLiveSource) stringResource(R.string.balance_live_badge)
+                  else stringResource(R.string.balance_tracked_badge),
+                fontFamily = JetBrainsMonoFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 9.sp,
+                color = accentColor,
+              )
+            }
+          }
+        }
+
+        if (amount != null) {
+          Text(
+            text = BalanceParser.formatBalance(amount, settings.balanceCurrency),
+            fontFamily = JetBrainsMonoFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 20.sp,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag("home_balance_value"),
+          )
+          if (settings.callRatePerMinute > 0.0) {
+            val estMinutes = floor((amount / settings.callRatePerMinute).coerceAtLeast(0.0)).toInt()
+            val rateFormatted =
+              BalanceParser.formatBalance(settings.callRatePerMinute, settings.balanceCurrency)
+            Text(
+              text = "~$estMinutes min • $rateFormatted/min",
+              fontFamily = JetBrainsMonoFamily,
+              fontSize = 11.sp,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
+          }
+        } else {
+          Text(
+            text =
+              if (isRefreshingBalance) "Syncing..."
+              else stringResource(R.string.balance_not_set),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = accentColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag("home_balance_value"),
+          )
+        }
+      }
+
+      if (hasLiveBalanceApi) {
+        IconButton(
+          onClick = onRefreshClick,
+          enabled = !isRefreshingBalance,
+          modifier = Modifier.testTag("home_balance_refresh_button"),
+        ) {
+          if (isRefreshingBalance) {
+            CircularProgressIndicator(
+              modifier = Modifier.size(18.dp),
+              strokeWidth = 2.dp,
+              color = accentColor,
+            )
+          } else {
+            Icon(
+              imageVector = Icons.Rounded.Refresh,
+              contentDescription = stringResource(R.string.balance_refresh_cd),
+              tint = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.size(20.dp),
+            )
+          }
+        }
+      }
+
+      IconButton(
+        onClick = onEditClick,
+        modifier = Modifier.testTag("home_balance_edit_button"),
+      ) {
+        Icon(
+          imageVector = Icons.Rounded.Edit,
+          contentDescription = stringResource(R.string.balance_edit_cd),
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.size(19.dp),
+        )
+      }
     }
   }
 }

@@ -17,8 +17,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,20 +31,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.R
+import com.example.data.BalanceParser
 import com.example.data.DialerSettings
 import com.example.ui.components.LiquidGlassBackground
 import com.example.ui.components.LiquidGlassCard
 import com.example.ui.theme.GlassBorderSoft
 import com.example.ui.theme.JetBrainsMonoFamily
+import com.example.ui.theme.TertiaryEmerald
 
 @Composable
 fun SettingsScreen(
   settings: DialerSettings,
+  hasLiveBalanceApi: Boolean,
+  onOpenBalanceDialog: () -> Unit,
+  onRefreshBalance: () -> Unit,
   onToggleHideCallerId: (Boolean) -> Unit,
   onToggleVideo: (Boolean) -> Unit,
   onToggleAutoRecord: (Boolean) -> Unit,
@@ -62,6 +70,99 @@ fun SettingsScreen(
         style = MaterialTheme.typography.headlineSmall,
         color = MaterialTheme.colorScheme.onBackground,
       )
+
+      // Account Balance Card
+      LiquidGlassCard(
+        modifier = Modifier.fillMaxWidth().testTag("settings_balance_card"),
+        shape = RoundedCornerShape(22.dp),
+      ) {
+        Column(
+          modifier = Modifier.fillMaxWidth().padding(16.dp),
+          verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              Icon(
+                painter = painterResource(R.drawable.ic_balance_wallet),
+                contentDescription = stringResource(R.string.balance_settings_title),
+                tint = TertiaryEmerald,
+                modifier = Modifier.size(20.dp),
+              )
+              Text(
+                text = stringResource(R.string.balance_settings_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+              )
+            }
+            Text(
+              text =
+                settings.balanceAmount?.let {
+                  BalanceParser.formatBalance(it, settings.balanceCurrency)
+                } ?: "Not set",
+              fontFamily = JetBrainsMonoFamily,
+              fontWeight = FontWeight.Bold,
+              style = MaterialTheme.typography.titleMedium,
+              color =
+                if (settings.balanceAmount != null) TertiaryEmerald
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+          Row(
+            modifier =
+              Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .clickable(onClick = onOpenBalanceDialog)
+                .padding(vertical = 10.dp)
+                .testTag("settings_manage_balance_row"),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Icon(
+              imageVector = Icons.Rounded.Edit,
+              contentDescription = stringResource(R.string.balance_edit_cd),
+              tint = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+              text = stringResource(R.string.balance_settings_manage),
+              style = MaterialTheme.typography.bodyLarge,
+              color = MaterialTheme.colorScheme.onBackground,
+            )
+          }
+          if (hasLiveBalanceApi) {
+            HorizontalDivider(color = GlassBorderSoft)
+            Row(
+              modifier =
+                Modifier.fillMaxWidth()
+                  .clip(RoundedCornerShape(14.dp))
+                  .clickable(onClick = onRefreshBalance)
+                  .padding(vertical = 10.dp)
+                  .testTag("settings_sync_balance_row"),
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              Icon(
+                imageVector = Icons.Rounded.Refresh,
+                contentDescription = stringResource(R.string.balance_refresh_cd),
+                tint = TertiaryEmerald,
+                modifier = Modifier.size(20.dp),
+              )
+              Spacer(Modifier.width(10.dp))
+              Text(
+                text = stringResource(R.string.balance_sync_now_action),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+              )
+            }
+          }
+        }
+      }
 
       // Call Recording (Prominent Auto Call Record option)
       val folderPathHint =
